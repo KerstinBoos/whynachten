@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whynachten: drei Fassungen im Vergleich</title>
+<meta name="claude:search" content="Interaktiver Code-Vergleich: dasselbe Python-Programm, ein Weihnachtsbaum aus Zeichen, als prozedurales Skript, mit Funktionen und als Klasse in drei Spalten nebeneinander. Farbige Markierungen zeigen, welche Zeilen gleich bleiben, sich verändern oder neu dazukommen; ein Klick auf ein Konzept zeigt in allen drei Fassungen, wo es steckt, mit Erklärung. Dunkelgrüne Seite mit rotem und goldenem Akzent, ähnlich einem Diff-Viewer als Lernhilfe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d3326;--deep:#082219;--panel:#0a281d;--ink:#f4efe4;--mute:#b5c7bc;--line:#1f4d3c;--red:#e0464e;--gold:#e8b64c;--same:#4fbf86;
+--sameBg:rgba(79,191,134,.16);--chgBg:rgba(232,182,76,.2);--newBg:rgba(224,70,78,.22);--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{font-family:var(--mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--deep);border-bottom:4px solid var(--red)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:36px 32px}
+.hero h1{font-size:clamp(44px,7vw,76px);color:var(--ink)}
+.hero h1 b{color:var(--red);font-weight:400}
+.hero p{color:var(--mute);max-width:60ch;margin:14px 0 0;font-size:17px}
+.tree{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 10px 14px;text-align:center}
+.tree pre{margin:0;font:700 clamp(15px,2vw,19px)/1.2 var(--mono);color:var(--same);display:inline-block;text-align:left}
+.tree .o{color:var(--red)}.tree .st{color:var(--gold)}.tree .tr{color:#a9805a}
+.tree button{margin-top:12px;background:var(--red);color:#fff;border:0;border-radius:99px;padding:11px 20px;font-weight:800;min-height:44px}
+.tree small{display:block;color:var(--mute);font-size:13px;margin-top:8px}
+.tree .tnote{margin:10px 6px 0;padding-top:10px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px;line-height:1.45}
+.tree .tnote code{color:var(--gold);font-size:13px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="hero"><div class="wrap">
+  <div>
+    <h1><b>Why</b>nachten</h1>
+    <p>Ein Weihnachtsbaum, dreimal programmiert: prozedural, mit Funktionen und als Klasse. Hier stehen die drei Fassungen nebeneinander und sind farbig markiert: was gleich bleibt, was sich verändert und was neu dazukommt.</p>
+  </div>
+  <div class="tree">
+    <pre id="tree" aria-label="Weihnachtsbaum aus Zeichen"></pre>
+    <button id="redeco" type="button">Neu schmücken</button>
+    <small>Genau das kann ein Objekt: Es behält seinen Schmuck, bis du ihn änderst.</small>
+    <p class="tnote">Dieser Baum ist mit HTML und JavaScript nachgebaut, auf Basis des Python-Grundprogramms. Das Python-Original funktioniert im Terminal genauso: <code>python baum.py</code> starten, Höhe eingeben, fertig.</p>
+  </div>
+</div></header>
+
+<style>
+.cmp{padding-block:34px 10px}
+.cmp .wrap{max-width:1880px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 12px}
+.bar button{background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:99px;padding:9px 18px;font-weight:800;min-height:44px}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);margin:4px 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.stats{display:grid;gap:6px;margin-bottom:16px;max-width:640px}
+.stats div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px}
+.stats b{display:block;height:12px;border-radius:99px}
+.stats em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.concepts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.concepts button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;min-height:40px}
+.concepts button[aria-pressed=true]{background:var(--gold);color:var(--deep);border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:1001px) and (max-width:1900px){.grid.four .code{font-size:12px}}
+@media(min-width:1001px) and (max-width:1400px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.col.plus4{border:2px dashed var(--red)}
+.col.plus4 h3 b{color:var(--red)}
+.tog{background:transparent;color:var(--ink);border:2px dashed var(--red);border-radius:99px;padding:9px 18px;font-weight:800;min-height:44px;margin:12px 0 4px}
+.tog[aria-pressed=true]{background:var(--red);color:#fff;border-style:solid}
+.concepts .ext3{border-color:var(--red)}
+.concepts .ext3[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.concepts .lbl{align-self:center;font-size:13px;color:var(--mute);font-weight:800;margin:0 2px 0 8px}
+.note table{border-collapse:collapse;font-size:14px;margin-top:8px}
+.note th,.note td{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--line)}
+.note th{color:var(--mute)}
+.note td:first-child{font-family:var(--mono);color:var(--gold)}
+.note .bd{font-size:12px;font-weight:800;background:var(--gold);color:var(--deep);border-radius:99px;padding:2px 9px;margin-left:8px;vertical-align:2px}
+.note .ps p{margin:0 0 6px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.col .cnt{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute);margin-top:4px}
+.col .cnt i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note .t{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin-top:6px}
+.note .t b{color:var(--gold);white-space:nowrap}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.col header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.col h3{margin:0;font-size:16px;font-weight:800}
+.col h3 small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.col .tag{font-size:12px;font-weight:800;color:var(--deep);background:var(--mute);border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:2px}
+.col.r .tag{background:var(--gold)}
+.copy{background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;min-height:40px}
+.code{margin:0;padding:8px 0;font:13px/1.6 var(--mono)}
+@media(min-width:1001px) and (max-width:1500px){.code{font-size:12px}}
+.ln{display:block;padding:0 12px 0 10px;border-left:4px solid transparent;white-space:pre;transition:opacity .2s}
+.ln[data-c]{cursor:pointer}
+.ln[data-c]:hover{filter:brightness(1.35)}
+.ln.s{background:var(--sameBg);border-left-color:var(--same)}
+.ln.c{background:var(--chgBg);border-left-color:var(--gold)}
+.ln.n{background:var(--newBg);border-left-color:var(--red)}
+.ln.x{color:#7f978a;text-decoration:line-through;border-left-color:#5d7468}
+.focus .ln{opacity:.35}
+.focus .ln.hit{opacity:1;box-shadow:inset 0 0 0 2px var(--ink)}
+.empty{padding:14px;color:var(--mute);font-size:14px;margin:0}
+.note{position:sticky;bottom:12px;margin-top:14px;background:var(--deep);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:2}
+.note h4{margin:0 0 4px;font-size:17px}
+.note .k{font-size:13px;color:var(--mute);margin:0 0 6px}
+.note p{margin:0}
+.note button{float:right;background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:8px;min-height:36px;padding:4px 10px;margin-left:10px}
+</style>
+<section class="cmp"><div class="wrap">
+  <h2>Drei Fassungen nebeneinander</h2>
+  <p style="color:var(--mute);max-width:80ch;margin:0">Jede Stufe ist im Vergleich zur Stufe links davon markiert. Stufe 1 zeigt, was davon in Stufe 2 gleich bleibt, verändert wird oder entfällt. Klicke auf eine Zeile oder ein Konzept: In allen drei Spalten leuchtet auf, wo es steckt, und unten erscheint die Erklärung.</p>
+  <button class="tog" id="tog" type="button" aria-pressed="false">＋ Stufe 3+ dazuschalten: die erweiterte Klasse</button>
+  <div class="legend" style="margin-top:10px">
+    <span><i style="background:var(--same)"></i>gleich geblieben</span>
+    <span><i style="background:var(--gold)"></i>verändert</span>
+    <span><i style="background:var(--red)"></i>neu</span>
+    <span><i style="background:#5d7468"></i><s>entfällt</s></span>
+    <span>Einrückung zählt nicht als Änderung</span>
+  </div>
+  <div class="concepts" id="concepts" role="group" aria-label="Konzepte"></div>
+  <div id="cmpwrap">
+    <div class="grid" id="grid"></div>
+    <div class="note" id="note" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<style>
+.same{padding-block:44px 10px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}
+.chip{background:var(--sameBg);border:1px solid rgba(79,191,134,.4);border-radius:12px;padding:14px}
+.chip code{display:block;color:var(--same);font-size:13.5px;margin-bottom:6px;white-space:pre-wrap}
+.chip p{margin:0;font-size:15px;color:var(--mute)}
+.big{font-size:clamp(20px,2.6vw,26px);max-width:52ch;margin:0}
+.big b{color:var(--same)}
+</style>
+<section class="same"><div class="wrap">
+  <h2>Was gleich bleibt</h2>
+  <p class="big">Der <b>Algorithmus</b> ändert sich nie. Wie der Baum entsteht, ist in allen drei Fassungen dasselbe. Was sich ändert, ist nur die <b>Verpackung</b>.</p>
+  <div class="chips">
+    <div class="chip"><code>try / except ValueError</code><p>Die Eingabeprüfung wandert unverändert von Stufe zu Stufe.</p></div>
+    <div class="chip"><code>2 * hoehe - 1</code><p>Die Breite ist immer ungerade, deshalb steht der Baum symmetrisch.</p></div>
+    <div class="chip"><code>for i in range(1, hoehe + 1)</code><p>Eine Schleife, eine Baumzeile pro Durchlauf.</p></div>
+    <div class="chip"><code>random.choice(...)</code><p>Kugeln an zufälligen Stellen.</p></div>
+    <div class="chip"><code>f"{zeile:^{breite}}"</code><p>Zentrieren mit der Format-Minisprache.</p></div>
+    <div class="chip"><code>if hoehe &gt;= 10</code><p>Ab Höhe 10 wird der Stamm breiter.</p></div>
+  </div>
+</div></section>
+
+<style>
+.chg{padding-block:44px 10px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:16px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.step h3{margin:0 0 10px;font-size:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row code{font-size:13px;background:var(--chgBg);border-radius:6px;padding:4px 7px;overflow-wrap:anywhere}
+.row .to{color:var(--gold);font-weight:800}
+.row p{grid-column:1/-1;margin:2px 0 0;color:var(--mute);font-size:15px}
+</style>
+<section class="chg"><div class="wrap">
+  <h2>Was sich verändert</h2>
+  <div class="steps">
+    <div class="step"><h3>Stufe 1 → 2: Aus Blöcken werden Funktionen</h3><div id="ch12"></div></div>
+    <div class="step"><h3>Stufe 2 → 3: Aus Funktionen wird ein Objekt</h3><div id="ch23"></div></div>
+    <div class="step"><h3>Stufe 1 → 3: Direkt von prozedural zur Klasse</h3><div id="ch13"></div></div>
+  </div>
+</div></section>
+
+<style>
+.newp{padding-block:44px 30px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+@media(max-width:860px){.cards{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:14px;padding:16px}
+.card h3{margin:0 0 4px;font-size:19px}
+.card > p{margin:0 0 8px;color:var(--mute)}
+.ex{border-top:1px solid var(--line);padding:12px 0 4px}
+.ex h4{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ex pre{margin:0;background:var(--deep);border-radius:8px;padding:10px 12px;font:13px/1.55 var(--mono);color:var(--ink)}
+.ex p{margin:6px 0 0;color:var(--mute);font-size:15px}
+</style>
+<section class="newp"><div class="wrap">
+  <h2>Was die komplexere Struktur neu möglich macht</h2>
+  <div class="cards">
+    <div class="card"><h3>Mit Funktionen geht jetzt …</h3><p>was prozedural nur mit Kopieren ginge.</p><div id="nf"></div></div>
+    <div class="card"><h3>Mit der Klasse geht jetzt …</h3><p>was Funktionen allein nicht können.</p><div id="nk"></div></div>
+  </div>
+</div></section>
+
+<style>
+footer{background:var(--deep);border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:22px}
+footer p{margin:0;max-width:80ch}
+</style>
+<footer><div class="wrap"><p>KI-Transparenz: Diese Seite, die Analyse und die Erweiterung der Klasse wurden mit Claude erstellt auf Grundlage des Weihnachtsbaum-Codes.</p></div></footer>
+
+<script>
+{
+const V = [[["ss", "", "import random"], ["--", "", ""], ["xx", "eingabe", "# Eingabe"], ["ss", "eingabe", "while True:"], ["ss", "eingabe", "    try:"], ["ss", "eingabe", "        hoehe = int(input(\"Höhe (3–20): \"))"], ["ss", "eingabe", "    except ValueError:"], ["ss", "eingabe", "        print(\"Bitte eine ganze Zahl.\")"], ["ss", "eingabe", "        continue"], ["ss", "eingabe", "    if 3 <= hoehe <= 20:"], ["cc", "abbruch", "        break"], ["ss", "eingabe", "    print(\"Versuche es erneut.\")"], ["--", "", ""], ["xx", "bauplan", "# Baum ausgeben"], ["sc", "breite", "breite = 2 * hoehe - 1"], ["cc", "spitze", "print(f\"{'★':^{breite}}\")"], ["sc", "schleife", "for i in range(1, hoehe + 1):"], ["cc", "schmuck", "    zeile = \"\".join(random.choice(\"***o\") for _ in range(2 * i - 1))"], ["cc", "zeilen", "    print(f\"{zeile:^{breite}}\")"], ["--", "", ""], ["sc", "stamm", "if hoehe >= 10:"], ["cc", "stamm", "    stamm = \"|   |\""], ["xx", "stamm", "else:"], ["cc", "stamm", "    stamm = \"| |\""], ["cc", "stamm", "print(f\"{stamm:^{breite}}\")"]], [["ss", "", "import random"], ["--", "", ""], ["ns", "eingabe", "def hoehe_abfragen():"], ["ss", "eingabe", "    while True:"], ["ss", "eingabe", "        try:"], ["ss", "eingabe", "            hoehe = int(input(\"Höhe (3–20): \"))"], ["ss", "eingabe", "        except ValueError:"], ["ss", "eingabe", "            print(\"Bitte eine ganze Zahl.\")"], ["ss", "eingabe", "            continue"], ["ss", "eingabe", "        if 3 <= hoehe <= 20:"], ["cs", "abbruch", "            return hoehe"], ["ss", "eingabe", "        print(\"Versuche es erneut.\")"], ["--", "", ""], ["nc", "stamm", "def stamm_waehlen(hoehe):"], ["sc", "stamm", "    if hoehe >= 10:"], ["cs", "stamm", "        return \"|   |\""], ["cs", "stamm", "    return \"| |\""], ["--", "", ""], ["nc", "bauplan", "def baum_bauen(hoehe, schmuck=\"***o\"):"], ["sc", "breite", "    breite = 2 * hoehe - 1"], ["cc", "spitze", "    zeilen = [f\"{'★':^{breite}}\"]"], ["sc", "schleife", "    for i in range(1, hoehe + 1):"], ["cc", "schmuck", "        zeile = \"\".join(random.choice(schmuck) for _ in range(2 * i - 1))"], ["cc", "zeilen", "        zeilen.append(f\"{zeile:^{breite}}\")"], ["cc", "stamm", "    zeilen.append(f\"{stamm_waehlen(hoehe):^{breite}}\")"], ["nc", "zeilen", "    return \"\\n\".join(zeilen)"], ["--", "", ""], ["nx", "start", "# Das eigentliche Programm ist jetzt nur noch drei Zeilen lang"], ["nc", "start", "hoehe = hoehe_abfragen()"], ["nc", "start", "print(baum_bauen(hoehe))"], ["nc", "start", "print(baum_bauen(5, schmuck=\"**+\"))"]], [["ss", "", "import random"], ["--", "", ""], ["ns", "eingabe", "def hoehe_abfragen():          # bleibt eine Funktion"], ["ss", "eingabe", "    while True:"], ["ss", "eingabe", "        try:"], ["ss", "eingabe", "            hoehe = int(input(\"Höhe (3–20): \"))"], ["ss", "eingabe", "        except ValueError:"], ["ss", "eingabe", "            print(\"Bitte eine ganze Zahl.\")"], ["ss", "eingabe", "            continue"], ["ss", "eingabe", "        if 3 <= hoehe <= 20:"], ["cs", "abbruch", "            return hoehe"], ["ss", "eingabe", "        print(\"Versuche es erneut.\")"], ["--", "", ""], ["--", "", ""], ["nn", "bauplan", "class Weihnachtsbaum:"], ["nn", "bauplan", "    def __init__(self, hoehe, schmuck=\"***o\"):"], ["nn", "bauplan", "        self.hoehe = hoehe"], ["nn", "schmuck", "        self.schmuck = schmuck"], ["nn", "zustand", "        self.zeilen = self._schmuecken()     # Kugeln werden EINMAL aufgehängt"], ["--", "", ""], ["cc", "breite", "    def breite(self):"], ["cc", "breite", "        return 2 * self.hoehe - 1"], ["--", "", ""], ["cc", "stamm", "    def stamm(self):"], ["cc", "stamm", "        if self.hoehe >= 10:"], ["cs", "stamm", "            return \"|   |\""], ["cs", "stamm", "        return \"| |\""], ["--", "", ""], ["nn", "schmuck", "    def _schmuecken(self):"], ["nn", "zeilen", "        zeilen = []"], ["cc", "schleife", "        for i in range(1, self.hoehe + 1):"], ["cc", "schmuck", "            zeile = \"\".join(random.choice(self.schmuck) for _ in range(2 * i - 1))"], ["cc", "zeilen", "            zeilen.append(zeile)"], ["nn", "zeilen", "        return zeilen"], ["--", "", ""], ["nn", "zustand", "    def neu_schmuecken(self, schmuck=None):"], ["nn", "zustand", "        if schmuck:"], ["nn", "zustand", "            self.schmuck = schmuck"], ["nn", "zustand", "        self.zeilen = self._schmuecken()"], ["--", "", ""], ["nn", "start", "    def __str__(self):                       # legt fest, was print(baum) anzeigt"], ["cc", "breite", "        b = self.breite()"], ["cc", "spitze", "        teile = [f\"{'★':^{b}}\"]"], ["nn", "zustand", "        for zeile in self.zeilen:"], ["cc", "zeilen", "            teile.append(f\"{zeile:^{b}}\")"], ["cc", "stamm", "        teile.append(f\"{self.stamm():^{b}}\")"], ["nc", "zeilen", "        return \"\\n\".join(teile)"], ["--", "", ""], ["--", "", ""], ["nc", "start", "wohnzimmer = Weihnachtsbaum(hoehe_abfragen())"], ["nc", "start", "buero = Weihnachtsbaum(5, schmuck=\"**+\")"], ["--", "", ""], ["nc", "start", "print(wohnzimmer)"], ["nn", "zustand", "print(wohnzimmer)                # genau derselbe Baum, die Kugeln hängen noch"], ["nn", "zustand", "wohnzimmer.neu_schmuecken(\"**o+\")"], ["nn", "zustand", "print(wohnzimmer)                # jetzt umgeschmückt"], ["nc", "start", "print(buero)"]], [["s", "", "import random"], ["-", "", ""], ["-", "", ""], ["s", "bauplan", "class Weihnachtsbaum:"], ["n", "val", "    MIN_HOEHE = 3                       # Klassenkonstanten: gelten für alle Bäume"], ["n", "val", "    MAX_HOEHE = 20"], ["-", "", ""], ["s", "bauplan", "    def __init__(self, hoehe, schmuck=\"***o\"):"], ["n", "val", "        self._pruefe_hoehe(hoehe)       # erst prüfen, dann speichern"], ["s", "bauplan", "        self.hoehe = hoehe"], ["s", "schmuck", "        self.schmuck = schmuck"], ["s", "zustand", "        self.zeilen = self._schmuecken()"], ["-", "", ""], ["n", "val", "    def _pruefe_hoehe(self, hoehe):"], ["n", "val", "        if not isinstance(hoehe, int):"], ["n", "val", "            raise TypeError(\"Die Höhe muss eine ganze Zahl sein.\")"], ["n", "val", "        if not self.MIN_HOEHE <= hoehe <= self.MAX_HOEHE:"], ["n", "val", "            raise ValueError(f\"Die Höhe muss zwischen {self.MIN_HOEHE} und {self.MAX_HOEHE} liegen.\")"], ["-", "", ""], ["s", "breite", "    def breite(self):"], ["s", "breite", "        return 2 * self.hoehe - 1"], ["-", "", ""], ["s", "stamm", "    def stamm(self):"], ["s", "stamm", "        if self.hoehe >= 10:"], ["s", "stamm", "            return \"|   |\""], ["s", "stamm", "        return \"| |\""], ["-", "", ""], ["s", "schmuck", "    def _schmuecken(self):"], ["s", "zeilen", "        zeilen = []"], ["s", "schleife", "        for i in range(1, self.hoehe + 1):"], ["s", "schmuck", "            zeile = \"\".join(random.choice(self.schmuck) for _ in range(2 * i - 1))"], ["s", "zeilen", "            zeilen.append(zeile)"], ["s", "zeilen", "        return zeilen"], ["-", "", ""], ["s", "zustand", "    def neu_schmuecken(self, schmuck=None):"], ["s", "zustand", "        if schmuck:"], ["s", "zustand", "            self.schmuck = schmuck"], ["s", "zustand", "        self.zeilen = self._schmuecken()"], ["-", "", ""], ["n", "wachs", "    def wachsen(self, neue_hoehe):"], ["n", "wachs", "        self._pruefe_hoehe(neue_hoehe)  # dieselbe Regel wie beim Erzeugen"], ["n", "wachs", "        self.hoehe = neue_hoehe"], ["n", "wachs", "        self.neu_schmuecken()           # neue Zeilen brauchen neuen Schmuck"], ["-", "", ""], ["n", "repr", "    def __str__(self):                  # für Menschen: das Bild"], ["s", "breite", "        b = self.breite()"], ["s", "spitze", "        teile = [f\"{'★':^{b}}\"]"], ["s", "zustand", "        for zeile in self.zeilen:"], ["s", "zeilen", "            teile.append(f\"{zeile:^{b}}\")"], ["s", "stamm", "        teile.append(f\"{self.stamm():^{b}}\")"], ["s", "zeilen", "        return \"\\n\".join(teile)"], ["-", "", ""], ["n", "repr", "    def __repr__(self):                 # für Entwickler: die Beschreibung"], ["n", "repr", "        return f\"{type(self).__name__}(hoehe={self.hoehe}, schmuck={self.schmuck!r})\""], ["-", "", ""], ["-", "", ""], ["n", "erb", "class Tannenbaum(Weihnachtsbaum):"], ["n", "erb", "    def __init__(self, hoehe, schmuck=\"^^*\"):"], ["n", "erb", "        super().__init__(hoehe, schmuck)   # Prüfung und Schmücken macht der Elternbaum"], ["-", "", ""], ["n", "erb", "    def stamm(self):"], ["n", "erb", "        return \"|||\""], ["-", "", ""], ["-", "", ""], ["n", "ein", "def baum_abfragen():"], ["n", "ein", "    while True:"], ["n", "ein", "        eingabe = input(\"Höhe (3–20): \")"], ["n", "ein", "        if not eingabe.isdigit():"], ["n", "ein", "            print(\"Bitte eine ganze Zahl. Versuche es erneut.\")"], ["n", "ein", "            continue"], ["n", "ein", "        try:"], ["n", "ein", "            return Weihnachtsbaum(int(eingabe))"], ["n", "ein", "        except ValueError as fehler:"], ["n", "ein", "            print(f\"{fehler} Versuche es erneut.\")"], ["-", "", ""], ["-", "", ""], ["n", "ein", "wohnzimmer = baum_abfragen()"], ["n", "ein", "print(wohnzimmer)"], ["n", "wachs", "wohnzimmer.wachsen(12)"], ["n", "wachs", "print(wohnzimmer)"], ["-", "", ""], ["n", "erb", "wald = [Weihnachtsbaum(4), Tannenbaum(6)]"], ["n", "repr", "print(wald)                             # nutzt __repr__ jedes Baums"], ["n", "repr", "for baum in wald:"], ["n", "repr", "    print(baum)"]]];
+const C = {"eingabe": ["Eingabe prüfen", {"01": "Der ganze Block wandert unverändert in die Funktion hoehe_abfragen(). Der Kommentar # Eingabe wird überflüssig, weil der Funktionsname dasselbe sagt.", "12": "Bleibt eine Funktion. Sie muss sich nichts merken, deshalb braucht sie keine Klasse.", "02": "Aus dem losen Block wird eine Funktion, und dabei bleibt es auch in der Klassenfassung. Funktionen und Klassen werden also gemischt."}], "abbruch": ["Schleife verlassen", {"01": "break beendet nur die Schleife, der Wert liegt danach einfach in der Variable hoehe. return hoehe beendet die ganze Funktion und liefert den Wert an den Aufrufer.", "12": "Keine Änderung: return hoehe bleibt.", "02": "Aus break wird return hoehe, weil der Block jetzt in einer Funktion steckt."}], "bauplan": ["Wo der Baum gebaut wird", {"01": "Aus dem Kommentar # Baum ausgeben wird die Funktion baum_bauen(hoehe, schmuck). Höhe und Schmuck kommen jetzt als Parameter von außen.", "12": "baum_bauen() wird zur Klasse Weihnachtsbaum. __init__ übernimmt die Parameter und speichert sie mit self im Objekt.", "02": "Aus einem Kommentar über losem Code wird ein Bauplan: class Weihnachtsbaum. Jeder Aufruf von Weihnachtsbaum(...) erzeugt einen eigenen Baum."}], "breite": ["Breite", {"01": "Bleibt eine Variable, steht jetzt aber innerhalb von baum_bauen().", "12": "Wird zur Methode breite(self). Sie rechnet mit der eigenen Höhe des Baums und wird in __str__ aufgerufen: b = self.breite().", "02": "Aus der Variable wird eine Methode, die mit self.hoehe rechnet."}], "spitze": ["Stern als Spitze", {"01": "Statt sofort gedruckt zu werden, kommt der Stern als erstes Element in die Liste zeilen.", "12": "Der Stern wird erst bei der Ausgabe in __str__ hinzugefügt, als erstes Element von teile.", "02": "Statt print() direkt: Der Stern kommt in __str__ in die Liste teile und erscheint erst mit print(baum)."}], "schleife": ["Zeilen-Schleife", {"01": "Unverändert, nur eingerückt in der Funktion.", "12": "Wandert in die interne Methode _schmuecken(). range nutzt jetzt self.hoehe.", "02": "Dieselbe Schleife, jetzt in _schmuecken() mit self.hoehe."}], "schmuck": ["Kugeln und Schmuck", {"01": "\"***o\" steht nicht mehr fest im Code, sondern kommt als Parameter schmuck mit dem Standardwert \"***o\".", "12": "schmuck wird im Objekt gespeichert (self.schmuck). Gewürfelt wird nur einmal, in _schmuecken().", "02": "Aus dem festen \"***o\" wird eine Eigenschaft des Baums: self.schmuck. Jeder Baum kann anderen Schmuck haben."}], "zeilen": ["Zeilen sammeln und zentrieren", {"01": "print() wird zu zeilen.append(). Am Ende gibt return \"\\n\".join(zeilen) den ganzen Baum als Text zurück.", "12": "Aufgeteilt: _schmuecken() speichert die rohen Zeilen, __str__ zentriert sie erst bei der Ausgabe.", "02": "Statt jede Zeile sofort zu drucken, werden die Zeilen gespeichert und erst in __str__ zentriert und zusammengesetzt."}], "stamm": ["Stamm", {"01": "Das if/else wird zur Funktion stamm_waehlen(hoehe) mit zwei return. Das else entfällt, weil die Funktion nach einem return ohnehin endet.", "12": "stamm_waehlen(hoehe) wird zur Methode stamm(self). Der Parameter fällt weg, weil der Baum seine Höhe kennt.", "02": "Aus if/else mit einer Variable wird die Methode stamm(self) mit zwei return."}], "start": ["Programmstart und Ausgabe", {"01": "Das Programm selbst ist nur noch drei Zeilen: Höhe abfragen, Baum bauen, ausgeben. Ein zweiter Baum ist eine weitere Zeile.", "12": "Statt baum_bauen() aufzurufen, werden Objekte erzeugt (wohnzimmer, buero). print(wohnzimmer) ruft automatisch __str__ auf.", "02": "Prozedural gibt es keinen eigenen Programmstart, alles läuft von oben nach unten. In der Klassenfassung werden Objekte erzeugt und dann ausgegeben."}], "zustand": ["Zustand merken", {"01": "Gibt es in beiden Stufen noch nicht. Jeder Aufruf von baum_bauen() würfelt die Kugeln neu.", "12": "Neu: self.zeilen speichert die Kugeln. Zweimal print(wohnzimmer) zeigt denselben Baum, neu_schmuecken() ändert ihn gezielt.", "02": "Prozedural gibt es nur die Variablen des Skripts. Das Objekt speichert seinen Schmuck in self.zeilen und behält ihn, bis neu_schmuecken() aufgerufen wird."}]};
+const E3 = [{"id": "val", "nr": "1", "t": "Validierung im Konstruktor", "badge": "essenziell", "p": ["Der Baum prüft beim Erzeugen selbst, ob die Höhe gültig ist, und wirft sonst mit raise einen Fehler. Es kann also keinen ungültigen Baum geben, egal ob die Zahl von der Tastatur, aus dem Code oder aus einer Datei kommt.", "MIN_HOEHE und MAX_HOEHE sind Klassenkonstanten: Sie stehen einmal oben und gelten für alle Bäume. Willst du die Grenze ändern, änderst du sie nur dort.", "Die Prüfung steckt in einer eigenen Methode _pruefe_hoehe, damit __init__ und wachsen() dieselbe Regel benutzen, statt sie doppelt zu schreiben.", "Wie set_price in deiner Present-Klasse, nur dass hier schon beim Erzeugen geprüft wird."], "tab": [["Fehler", "Bedeutet", "Beispiel"], ["TypeError", "falscher Typ", "Weihnachtsbaum(3.5)"], ["ValueError", "richtiger Typ, falscher Wert", "Weihnachtsbaum(25)"]]}, {"id": "ein", "nr": "2", "t": "Eingabe und Klasse trennen", "badge": "", "p": ["baum_abfragen() kümmert sich nur ums Fragen. Ob überhaupt Ziffern eingegeben wurden, prüft isdigit(). Ob die Zahl als Baumhöhe erlaubt ist, entscheidet die Klasse.", "Den Fehler der Klasse fängt except ValueError as fehler auf. In fehler steckt die Meldung aus raise, die dann einfach ausgegeben wird.", "Die Klasse fragt nie selbst mit input(). Sonst würde jeder neue Baum auf die Tastatur warten, auch Weihnachtsbaum(5) mitten im Code."], "tab": [["Eingabe", "Wer reagiert", "Ausgabe"], ["abc", "isdigit()", "Bitte eine ganze Zahl."], ["25", "Klasse (raise)", "Die Höhe muss zwischen 3 und 20 liegen."], ["8", "niemand", "Baum wird erzeugt"]]}, {"id": "wachs", "nr": "3", "t": "Wachsen lassen", "badge": "", "p": ["Eine Methode, die den Zustand ändert und dabei dieselbe Regel einhält wie der Konstruktor. wohnzimmer.wachsen(30) scheitert, der Baum bleibt dann so, wie er war.", "Nach dem Wachsen wird neu geschmückt, weil die neuen Zeilen sonst keine Kugeln hätten.", "Ausblick: In Python schreibt man so etwas oft mit @property. Dann sähe es aus wie wohnzimmer.hoehe = 12, und die Prüfung liefe trotzdem im Hintergrund."], "tab": []}, {"id": "repr", "nr": "4", "t": "__str__ und __repr__", "badge": "", "p": ["__str__ ist für Menschen: das Bild des Baums, das print(baum) zeigt. __repr__ ist für Entwickler: eine kurze Beschreibung, wie dieser Baum erzeugt wurde.", "Python nutzt __repr__ zum Beispiel, wenn du eine ganze Liste ausgibst: print(wald) zeigt [Weihnachtsbaum(hoehe=4, schmuck='***o'), Tannenbaum(hoehe=6, schmuck='^^*')].", "type(self).__name__ setzt den echten Klassennamen ein, damit ein Tannenbaum auch als Tannenbaum erscheint. !r im f-String setzt Anführungszeichen um den Text."], "tab": []}, {"id": "erb", "nr": "5", "t": "Vererbung: Tannenbaum", "badge": "", "p": ["Tannenbaum(Weihnachtsbaum) erbt alles: Prüfung, Schmücken, Wachsen und Ausgabe. Er ändert nur den Standardschmuck und den Stamm.", "super().__init__(hoehe, schmuck) ruft den Konstruktor des Elternbaums auf. Dadurch läuft auch die Validierung, ohne dass sie noch einmal geschrieben wird.", "stamm() wird überschrieben: Python sucht eine Methode zuerst in der eigenen Klasse, dann bei den Eltern."], "tab": []}];
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const titles = [["Stufe 1", "Prozedural"], ["Stufe 2", "Funktionen"], ["Stufe 3", "Klasse"], ["Stufe 3+", "Erweiterte Klasse"]];
+let focus = null, four = false;
+try { four = localStorage.getItem("whynachten-3plus") === "1"; } catch (e) {}
+const X3 = {
+  eingabe: "Wird zu baum_abfragen(): Die Funktion prüft nur noch, ob Ziffern eingegeben wurden. Ob die Höhe erlaubt ist, entscheidet jetzt die Klasse (Erweiterung 1 und 2).",
+  abbruch: "return steckt jetzt in baum_abfragen() und gibt direkt einen fertigen, gültigen Baum zurück.",
+  start: "__str__ bleibt gleich. Der Programmstart nutzt jetzt baum_abfragen(), wachsen() und einen Wald aus zwei Baumarten."
+};
+const ext = (c) => E3.find(e => e.id === c);
+
+// Marke einer Zeile von Fassung k im Vergleich mit Fassung o
+const mark = (row, k, o) => k === 3 ? row[0] : row[0][[0, 1, 2].filter(x => x !== k).indexOf(o)];
+const has = (k, c) => V[k].some(r => r[1] === c);
+const ref = [1, 0, 1, 2];   // womit jede Spalte verglichen wird: Stufe 1 mit 2 (als "vorher"), sonst mit der linken Nachbarin
+const sub = ["im Vergleich zu Stufe 2", "im Vergleich zu Stufe 1", "im Vergleich zu Stufe 2", "im Vergleich zu Stufe 3"];
+
+function render() {
+  const grid = document.getElementById('grid');
+  grid.className = 'grid' + (four ? ' four' : '');
+  document.getElementById('tog').setAttribute('aria-pressed', four);
+  document.getElementById('tog').textContent = four ? '− Stufe 3+ ausblenden' : '＋ Stufe 3+ dazuschalten: die erweiterte Klasse';
+  grid.innerHTML = V.slice(0, four ? 4 : 3).map((lines, k) => {
+    const o = ref[k], left = k === 0;
+    const body = lines.map(r => {
+      let m = mark(r, k, o);
+      if (!left && m === 'x') m = '-';
+      if (left && m === 'n') m = '-';
+      const cls = 'ln' + (m !== '-' ? ' ' + m : '') + (focus && r[1] === focus ? ' hit' : '');
+      const at = r[1] ? ` data-c="${r[1]}" tabindex="0" role="button"` : '';
+      return `<span class="${cls}"${at}>${esc(r[2]) || ' '}</span>`;
+    }).join('');
+    const cnt = (ch) => lines.filter(r => mark(r, k, o) === ch).length;
+    const parts = left
+      ? [['gleich', cnt('s'), 'var(--same)'], ['wird verändert', cnt('c'), 'var(--gold)'], ['entfällt', cnt('x'), '#5d7468']]
+      : [['gleich', cnt('s'), 'var(--same)'], ['verändert', cnt('c'), 'var(--gold)'], ['neu', cnt('n'), 'var(--red)']];
+    const c = `<span class="cnt">${parts.map(p => `<span><i style="background:${p[2]}"></i>${p[1]} ${p[0]}</span>`).join('')}</span>`;
+    return `<div class="col${focus ? ' focus' : ''}${k === 3 ? ' plus4' : ''}"><header><h3>${k === 3 ? 'Stufe <b>3+</b>' : titles[k][0]} · ${titles[k][1]}<small>${sub[k]}</small>${c}</h3><button class="copy" type="button" data-copy="${k}">Code kopieren</button></header><pre class="code">${body}</pre></div>`;
+  }).join('');
+
+  document.getElementById('concepts').innerHTML = Object.keys(C)
+    .map(c => `<button type="button" data-c="${c}" aria-pressed="${c === focus}">${esc(C[c][0])}</button>`).join('') +
+    (four ? `<span class="lbl">Stufe 3+:</span>` + E3.map(e => `<button type="button" class="ext3" data-c="${e.id}" aria-pressed="${e.id === focus}">${e.nr} · ${esc(e.t)}</button>`).join('') : '');
+
+  const note = document.getElementById('note');
+  if (!focus) {
+    note.innerHTML = `<h4>Erklärung</h4><p>Klicke auf eine Zeile oder oben auf ein Konzept.</p>`;
+    return;
+  }
+  const e3 = ext(focus);
+  if (e3) {
+    const tab = e3.tab.length ? `<table><thead><tr>${e3.tab[0].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${e3.tab.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
+    note.innerHTML = `<button type="button" id="clear">Schließen</button><h4>Stufe 3+ · ${e3.nr}. ${esc(e3.t)}${e3.badge ? `<span class="bd">${esc(e3.badge)}</span>` : ''}</h4><div class="ps">${e3.p.map(x => `<p>${esc(x)}</p>`).join('')}</div>${tab}`;
+    return;
+  }
+  const n = (k) => V[k].filter(r => r[1] === focus).length;
+  const where = (k) => k === 3 && !n(k) && X3[focus] ? 'umgebaut' : n(k) ? `${n(k)} ${n(k) === 1 ? 'Zeile' : 'Zeilen'}` : 'nicht vorhanden';
+  const t = C[focus][1];
+  note.innerHTML = `<button type="button" id="clear">Schließen</button><h4>${esc(C[focus][0])}</h4>` +
+    `<p class="k">${(four ? [0, 1, 2, 3] : [0, 1, 2]).map(k => titles[k][0] + ': ' + where(k)).join(' · ')}</p>` +
+    `<div class="t"><b>1 → 2</b><span>${esc(t['01'])}</span><b>2 → 3</b><span>${esc(t['12'])}</span><b>1 → 3</b><span>${esc(t['02'])}</span>${four ? `<b>3 → 3+</b><span>${esc(X3[focus] || (n(3) ? 'Unverändert übernommen. Neu sind nur die roten Zeilen.' : 'In Stufe 3+ nicht vorhanden.'))}</span>` : ''}</div>`;
+}
+
+function pick(c) {
+  focus = focus === c ? null : c;
+  render();
+}
+
+document.getElementById('cmpwrap').addEventListener('click', (e) => {
+  if (e.target.closest('#clear')) { focus = null; render(); return; }
+  const cp = e.target.closest('[data-copy]');
+  if (cp) {
+    const txt = V[+cp.dataset.copy].map(r => r[2]).join('\n');
+    navigator.clipboard.writeText(txt).then(() => { cp.textContent = 'Kopiert ✓'; setTimeout(() => cp.textContent = 'Code kopieren', 1500); }).catch(() => { cp.textContent = 'Nicht möglich'; });
+    return;
+  }
+  const ln = e.target.closest('.ln[data-c]');
+  if (ln) pick(ln.dataset.c);
+});
+document.getElementById('cmpwrap').addEventListener('keydown', (e) => {
+  const ln = e.target.closest('.ln[data-c]');
+  if (ln && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(ln.dataset.c); }
+});
+document.getElementById('tog').addEventListener('click', () => {
+  four = !four;
+  if (!four && ext(focus)) focus = null;
+  try { localStorage.setItem('whynachten-3plus', four ? '1' : '0'); } catch (e) {}
+  render();
+  if (four) {
+    const c = document.querySelector('.col.plus4');
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (c && window.innerWidth <= 1400) c.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+  }
+});
+document.getElementById('concepts').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (b) pick(b.dataset.c);
+});
+render();
+
+
+// Veränderungen
+const ch12 = [
+  ["# Eingabe + Block", "def hoehe_abfragen():", "Der Kommentar wird zum Namen. Der Block lässt sich jetzt aufrufen statt kopieren."],
+  ["break", "return hoehe", "Statt nur die Schleife zu verlassen, liefert die Funktion das Ergebnis zurück."],
+  ["print(...)", "zeilen.append(...)", "Sammeln statt sofort drucken. Am Ende gibt return den ganzen Baum als Text zurück."],
+  ["\"***o\" fest im Code", "schmuck=\"***o\"", "Ein fester Wert wird zum Parameter mit Standardwert."],
+  ["if / else → stamm = ...", "def stamm_waehlen(hoehe)", "Die Entscheidung bekommt einen Namen und ein return. Das else entfällt."]
+];
+const ch23 = [
+  ["hoehe, schmuck als Parameter", "self.hoehe, self.schmuck", "Die Werte werden nicht mehr herumgereicht, sie gehören dem Baum."],
+  ["stamm_waehlen(hoehe)", "self.stamm()", "Aus der Funktion wird eine Methode. Sie braucht keinen Parameter mehr."],
+  ["breite = 2 * hoehe - 1", "def breite(self)", "Aus einer Variable wird eine Methode, die mit der eigenen Höhe rechnet."],
+  ["baum_bauen()", "__init__ + _schmuecken + __str__", "Eine Funktion wird aufgeteilt: Erzeugen, Schmücken und Anzeigen sind getrennte Aufgaben."],
+  ["print(baum_bauen(5))", "buero = Weihnachtsbaum(5)\nprint(buero)", "Erst ein Objekt erzeugen, dann so oft ausgeben, wie man will."]
+];
+const ch13 = [
+  ["# Eingabe + Block", "def hoehe_abfragen():", "Die Eingabe wird eine Funktion und bleibt das auch neben der Klasse."],
+  ["if / else → stamm = ...", "def stamm(self)", "Die Entscheidung gehört jetzt dem Baum und nutzt seine eigene Höhe."],
+  ["breite = 2 * hoehe - 1", "def breite(self)", "Eine lose Variable wird zur Methode des Objekts."],
+  ["print(...) Zeile für Zeile", "self.zeilen + __str__", "Erst speichern, dann bei print(baum) zusammensetzen. Der Baum bleibt erhalten."],
+  ["ganzen Block kopieren", "buero = Weihnachtsbaum(5)", "Ein zweiter Baum ist ein weiteres Objekt aus demselben Bauplan."]
+];
+const rowHtml = (a) => a.map(r => `<div class="row"><code>${esc(r[0])}</code><span class="to" aria-hidden="true">→</span><code>${esc(r[1]).replace('\n', '<br>')}</code><p>${esc(r[2])}</p></div>`).join('');
+document.getElementById('ch12').innerHTML = rowHtml(ch12);
+document.getElementById('ch23').innerHTML = rowHtml(ch23);
+document.getElementById('ch13').innerHTML = rowHtml(ch13);
+
+// Neue Möglichkeiten
+const nf = [
+  ["Viele Bäume in einer Schleife", "for h in (4, 6, 8):\n    print(baum_bauen(h))", "Drei Bäume, drei Zeilen Code. Prozedural wären das drei kopierte Blöcke."],
+  ["Ergebnis weiterverwenden", "text = baum_bauen(7)\nwith open(\"baum.txt\", \"w\") as f:\n    f.write(text)", "Weil die Funktion zurückgibt statt druckt, kannst du den Baum speichern."],
+  ["Einzelne Teile testen", "assert stamm_waehlen(12) == \"|   |\"\nassert stamm_waehlen(5) == \"| |\"", "Jede Funktion lässt sich für sich prüfen, ohne Eingabe und ohne ganzen Baum."]
+];
+const nk = [
+  ["Der Baum merkt sich seinen Zustand", "print(wohnzimmer)\nprint(wohnzimmer)   # gleiche Kugeln", "Das Objekt behält seinen Schmuck. Funktionen vergessen alles nach dem Aufruf."],
+  ["Gezielt ändern, ohne neu zu bauen", "wohnzimmer.neu_schmuecken(\"**o+\")\nwohnzimmer.hoehe   # bleibt gleich", "Methoden verändern das Objekt, alles andere bleibt, wie es war."],
+  ["Ein ganzer Wald", "wald = [Weihnachtsbaum(h) for h in (4, 6, 8)]\nfor baum in wald:\n    print(baum)", "Viele unabhängige Objekte, jedes mit eigenem Schmuck, in einer Liste."],
+  ["Vererbung", "class Tannenbaum(Weihnachtsbaum):\n    def stamm(self):\n        return \"|||\"", "Der Tannenbaum erbt alles und ändert nur den Stamm. Der Rest funktioniert sofort."]
+];
+const exHtml = (a, p) => a.map((r, i) => `<div class="ex"><h4>${esc(r[0])}<button class="copy" type="button" data-ex="${p}${i}">Kopieren</button></h4><pre>${esc(r[1])}</pre><p>${esc(r[2])}</p></div>`).join('');
+document.getElementById('nf').innerHTML = exHtml(nf, 'f');
+document.getElementById('nk').innerHTML = exHtml(nk, 'k');
+document.querySelector('.newp').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ex]'); if (!b) return;
+  const src = (b.dataset.ex[0] === 'f' ? nf : nk)[+b.dataset.ex.slice(1)][1];
+  navigator.clipboard.writeText(src).then(() => { b.textContent = 'Kopiert ✓'; setTimeout(() => b.textContent = 'Kopieren', 1500); }).catch(() => { b.textContent = 'Nicht möglich'; });
+});
+
+// Hero-Baum
+const H = 8, W = 2 * H - 1;
+function deco() {
+  const center = (s) => ' '.repeat(Math.floor((W - s.length) / 2)) + s;
+  let out = `<span class="st">${center('★')}</span>\n`;
+  for (let i = 1; i <= H; i++) {
+    let z = '';
+    for (let j = 0; j < 2 * i - 1; j++) { const c = '***o'[Math.floor(Math.random() * 4)]; z += c === 'o' ? '<span class="o">o</span>' : '*'; }
+    out += ' '.repeat(H - i) + z + '\n';
+  }
+  out += `<span class="tr">${center('| |')}</span>`;
+  document.getElementById('tree').innerHTML = out;
+}
+document.getElementById('redeco').addEventListener('click', deco);
+deco();
+}
+</script>
+</body>
+</html>

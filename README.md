@@ -1,7 +1,7 @@
 # whynachten
 Ein interaktiver Code-Vergleich, der die wachsende Komplexität von Python-Konzepten an einem Weihnachtsbaum in drei Fassungen veranschaulicht.
 <br>
-**👉 [Zur Whynachten-Seite](https://deinname.github.io/whynachten/)**
+**👉 [Zur Whynachten-Seite](https://KerstinBoos.github.io/whynachten/)**
 
 # 🎄 Whynachten
 
